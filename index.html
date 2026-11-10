@@ -113,14 +113,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
  .panel,.candidate{box-shadow:none;break-inside:avoid}
  #interviewView{display:none!important}
 }
+.brand-home{display:inline-block;color:inherit;text-decoration:none}.brand-home:hover{opacity:.7}.brand-home:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
 </style></head><body>
 <header id="interviewSidebar" aria-label="Interview navigation">
-<div class="side-head"><div class="brand">YIHUI</div><button type="button" class="mobile-menu-close" id="closeInterviewMenu" aria-label="Close menu">×</button></div>
+<div class="side-head"><a class="brand brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a><button type="button" class="mobile-menu-close" id="closeInterviewMenu" aria-label="Close menu">×</button></div>
 <div class="side-content"><div class="side-label">BARISTA INTERVIEWS</div>
 <nav class="tabs side-nav noprint" aria-label="Interview sections"><button class="tab active" data-tab="interviewView" type="button"><span class="nav-symbol" aria-hidden="true">◫</span>Interview form</button><button class="tab" data-tab="resultsView" type="button"><span class="nav-symbol" aria-hidden="true">▦</span>Candidate results <span id="countBadge">(0)</span></button></nav></div>
-<div class="sidebar-bottom"><div class="auth-bar noprint"><span id="syncStatus" class="auth-status" role="status" aria-live="polite">Connecting to Firebase…</span><button id="signOutBtn" type="button" class="btn hidden">Sign out</button></div><div class="app-version">YIHUI · INTERVIEWS · v1.1</div></div>
+<div class="sidebar-bottom"><div class="auth-bar noprint"><span id="syncStatus" class="auth-status" role="status" aria-live="polite">Connecting to Firebase…</span><button id="signOutBtn" type="button" class="btn hidden">Sign out</button></div><div class="app-version">YIHUI · INTERVIEWS · v1.2</div></div>
 </header>
-<div class="mobilebar noprint"><button type="button" id="openInterviewMenu" class="mobile-menu-trigger" aria-label="Open menu" aria-controls="interviewSidebar" aria-expanded="false">☰</button><span class="mobile-brand">YIHUI</span><span class="mobile-heading">Interviews</span></div><div class="menu-scrim" id="interviewMenuScrim" aria-hidden="true"></div>
+<div class="mobilebar noprint"><button type="button" id="openInterviewMenu" class="mobile-menu-trigger" aria-label="Open menu" aria-controls="interviewSidebar" aria-expanded="false">☰</button><a class="mobile-brand brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a><span class="mobile-heading">Interviews</span></div><div class="menu-scrim" id="interviewMenuScrim" aria-hidden="true"></div>
 <section id="accessGate" class="auth-gate"><div class="panel"><h2>Admin sign in</h2><p id="gateMessage" class="small muted">Sign in to access private interview records.</p><form id="authForm" class="auth-form"><div><label for="authEmail" class="fieldlabel">Email</label><input id="authEmail" type="email" autocomplete="username" required></div><div><label for="authPassword" class="fieldlabel">Password</label><input id="authPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" id="authSubmit">Sign in</button></form><div id="authError" class="auth-error" role="alert"></div></div></section>
 <main id="workspace" class="hidden">
 <section id="interviewView">
