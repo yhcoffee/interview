@@ -54,7 +54,12 @@ if(!configured){
             const snapshot=await get(candidates);
             if(session!==generation||!connected)return;
             accept(snapshot);
-            subscribed=true;unsubscribe=onValue(candidates,accept,fail);
+            const initialKey=JSON.stringify(snapshot.val());let first=true;
+            subscribed=true;unsubscribe=onValue(candidates,snapshot=>{
+              if(session!==generation||!connected)return;
+              if(first){first=false;if(JSON.stringify(snapshot.val())===initialKey)return;}
+              accept(snapshot);
+            },fail);
           }catch(error){fail(error)}finally{starting=false}
         },fail);
       } else if(user){
