@@ -1,7 +1,7 @@
 // Realtime Database + Firebase Authentication; imports load directly in the browser.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
-import {getDatabase,ref,onValue,set,remove,update} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js';
+import {getDatabase,ref,onValue,get,set,remove,update} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js';
 
 const config=window.YIHUI_INTERVIEW_FIREBASE_CONFIG;
 const emit=(event,detail={})=>window.dispatchEvent(new CustomEvent('yihui-interview-'+event,{detail}));
@@ -18,7 +18,7 @@ if(!configured){
     const candidates=ref(db,'candidates');
     const safeKey=id=>encodeURIComponent(String(id)).replace(/\./g,'%2E');
     const assertAdmin=()=>{if(auth.currentUser?.uid!==config.adminUid)throw Error('Not authorized as interview administrator')};
-    let unsubscribe=()=>{};
+    let unsubscribe=()=>{},connectionUnsubscribe=()=>{},generation=0;
     window.YihuiInterviewFirebase={
       signIn:async(email,password)=>{
         const {user}=await signInWithEmailAndPassword(auth,email,password);
@@ -31,15 +31,32 @@ if(!configured){
       importRecords:rs=>{assertAdmin();if(!Array.isArray(rs)||!rs.length)return Promise.resolve();const patch={};for(const r of rs){if(!r||typeof r.id!=='string'||!r.id)throw Error('Imported candidate is missing an ID');patch[safeKey(r.id)]=r}return update(candidates,patch)}
     };
     onAuthStateChanged(auth,user=>{
-      unsubscribe();unsubscribe=()=>{};
+      const session=++generation;
+      unsubscribe();unsubscribe=()=>{};connectionUnsubscribe();connectionUnsubscribe=()=>{};
       const authorized=!!(user&&user.uid===config.adminUid);
       emit('auth',{authorized,uid:user?.uid||null});
       if(authorized){
-        unsubscribe=onValue(candidates,snapshot=>{
+        let connected=false,starting=false,subscribed=false;
+        const fail=error=>{if(session===generation)emit('error',{message:error.message||String(error)})};
+        const accept=snapshot=>{
+          if(session!==generation||!connected)return;
           const value=snapshot.val();
-          const records=value&&typeof value==='object'?Object.values(value):[];
+          if(value!==null&&typeof value!=='object'){fail(Error('The candidate records have an unexpected format.'));return}
+          const records=value?Object.values(value):[];
           emit('data',{records});
-        },error=>emit('error',{message:error.message||String(error)}));
+        };
+        connectionUnsubscribe=onValue(ref(db,'.info/connected'),async connection=>{
+          if(session!==generation)return;
+          connected=connection.val()===true;
+          if(!connected||starting||subscribed)return;
+          starting=true;
+          try{
+            const snapshot=await get(candidates);
+            if(session!==generation||!connected)return;
+            accept(snapshot);
+            subscribed=true;unsubscribe=onValue(candidates,accept,fail);
+          }catch(error){fail(error)}finally{starting=false}
+        },fail);
       } else if(user){
         signOut(auth).catch(error=>emit('error',{message:error.message||String(error)}));
       }
