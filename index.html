@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://interview-6ff1f-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preload" as="script" href="firebase-config.js">
-<link rel="modulepreload" href="firebase-sync.js?v=1.6">
+<link rel="modulepreload" href="firebase-sync.js?v=1.7">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js" crossorigin>
@@ -331,7 +331,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
 <div class="side-head"><a class="brand brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a><button type="button" class="mobile-menu-close" id="closeInterviewMenu" aria-label="Close menu">×</button></div>
 <div class="side-content"><div class="side-label">BARISTA INTERVIEWS</div>
 <nav class="tabs side-nav noprint" aria-label="Interview sections"><button class="tab active" data-tab="interviewView" type="button"><span class="nav-symbol" aria-hidden="true">◫</span>Interview form</button><button class="tab" data-tab="resultsView" type="button"><span class="nav-symbol" aria-hidden="true">▦</span>Candidate results <span id="countBadge">(0)</span></button></nav></div>
-<div class="sidebar-bottom"><div class="auth-bar noprint"><span id="syncStatus" class="auth-status" role="status" aria-live="polite" hidden></span><button id="signOutBtn" type="button" class="btn hidden">Sign out</button></div><button type="button" id="interviewBackupLink" class="yh-data-link hidden" data-tab="backupView"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Interviews · v1.10</div></div>
+<div class="sidebar-bottom"><div class="auth-bar noprint"><span id="syncStatus" class="auth-status" role="status" aria-live="polite" hidden></span><button id="signOutBtn" type="button" class="btn hidden">Sign out</button></div><button type="button" id="interviewBackupLink" class="yh-data-link hidden" data-tab="backupView"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Interviews · v1.11</div></div>
 </header>
 <div class="mobilebar noprint yh-mobile-header"><button type="button" id="openInterviewMenu" class="mobile-menu-trigger yh-menu-trigger" aria-label="Open menu" aria-controls="interviewSidebar" aria-expanded="false"><svg class="yh-menu-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span>Menu</span></button><a class="mobile-brand brand-home yh-mobile-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div><div class="menu-scrim" id="interviewMenuScrim" aria-hidden="true"></div>
 <section id="accessGate" class="auth-gate"><a class="gate-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a><div class="panel"><h2 class="gate-title" id="gateTitle">Loading interviews</h2><p id="gateMessage" class="small muted" role="status" aria-live="polite">Connecting to Firebase…</p><div id="gateLoading" class="gate-loading" aria-hidden="true"><span class="gate-spinner"></span></div><form id="authForm" class="auth-form hidden"><div><label for="authEmail" class="fieldlabel">Email</label><input id="authEmail" type="email" autocomplete="username" required></div><div><label for="authPassword" class="fieldlabel">Password</label><input id="authPassword" type="password" autocomplete="current-password" required></div><button class="btn" type="submit" id="authSubmit">Sign in</button></form><div id="authError" class="auth-error" role="alert"></div><div class="gate-actions"><button type="button" id="interviewRetry" class="btn hidden" onclick="location.reload()">Retry connection</button><button type="button" id="gateSignOut" class="btn alt hidden">Sign out</button></div></div></section>
@@ -389,5 +389,5 @@ async function signOutInterview(){try{await window.YihuiInterviewFirebase?.signO
 $('signOutBtn').addEventListener('click',signOutInterview);$('gateSignOut').addEventListener('click',signOutInterview);
 signedOut('Connecting to Firebase…','loading');syncLabel('Connecting to Firebase…');})();
 </script>
-<script type="module" src="firebase-sync.js?v=1.6"></script>
+<script type="module" src="firebase-sync.js?v=1.7"></script>
 </body></html>

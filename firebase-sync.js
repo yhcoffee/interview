@@ -1,6 +1,6 @@
 // Realtime Database + Firebase Authentication; imports load directly in the browser.
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
+import {initializeAuth,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import {getDatabase,ref,onValue,get,set,remove,update} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js';
 
 const config=window.YIHUI_INTERVIEW_FIREBASE_CONFIG;
@@ -13,27 +13,40 @@ if(!configured){
 } else {
   try {
     const app=initializeApp(config);
-    const auth=getAuth(app);
+    // Do not persist administrator credentials across page reloads or closed tabs.
+    const auth=initializeAuth(app,{persistence:inMemoryPersistence});
     const db=getDatabase(app);
     const candidates=ref(db,'candidates');
     const safeKey=id=>encodeURIComponent(String(id)).replace(/\./g,'%2E');
-    const assertAdmin=()=>{if(auth.currentUser?.uid!==config.adminUid)throw Error('Not authorized as interview administrator')};
-    let unsubscribe=()=>{},connectionUnsubscribe=()=>{},generation=0;
+    const assertAdmin=()=>{if(sessionLocked||auth.currentUser?.uid!==config.adminUid)throw Error('Not authorized as interview administrator')};
+    let unsubscribe=()=>{},connectionUnsubscribe=()=>{},generation=0,sessionLocked=true,signOutTask=null;
+    function stopSession(){++generation;unsubscribe();unsubscribe=()=>{};connectionUnsubscribe();connectionUnsubscribe=()=>{};}
+    function lockSession(){
+      sessionLocked=true;stopSession();emit('auth',{authorized:false,uid:null});
+      if(!signOutTask)signOutTask=signOut(auth).finally(()=>{signOutTask=null});
+      return signOutTask;
+    }
+    const lockCachedPage=event=>{if(event.persisted&&(!sessionLocked||auth.currentUser))lockSession().catch(error=>emit('error',{message:error.message||String(error)}));};
+    window.addEventListener('pagehide',lockCachedPage);
+    window.addEventListener('pageshow',lockCachedPage);
     window.YihuiInterviewFirebase={
       signIn:async(email,password)=>{
+        if(signOutTask)await signOutTask;
+        sessionLocked=false;
         const {user}=await signInWithEmailAndPassword(auth,email,password);
-        if(user.uid!==config.adminUid){await signOut(auth);throw Error('This account does not match the authorized interview admin UID')}
+        if(sessionLocked){await lockSession();throw Error('Session ended. Sign in again.')}
+        if(user.uid!==config.adminUid){await lockSession();throw Error('This account does not match the authorized interview admin UID')}
         return user;
       },
-      signOut:()=>signOut(auth),
+      signOut:lockSession,
       saveRecord:r=>{assertAdmin();if(!r||typeof r.id!=='string'||!r.id)throw Error('Missing candidate ID');return set(ref(db,'candidates/'+safeKey(r.id)),r)},
       deleteRecord:id=>{assertAdmin();return remove(ref(db,'candidates/'+safeKey(id)))},
       importRecords:rs=>{assertAdmin();if(!Array.isArray(rs)||!rs.length)return Promise.resolve();const patch={};for(const r of rs){if(!r||typeof r.id!=='string'||!r.id)throw Error('Imported candidate is missing an ID');patch[safeKey(r.id)]=r}return update(candidates,patch)}
     };
     onAuthStateChanged(auth,user=>{
-      const session=++generation;
-      unsubscribe();unsubscribe=()=>{};connectionUnsubscribe();connectionUnsubscribe=()=>{};
-      const authorized=!!(user&&user.uid===config.adminUid);
+      stopSession();const session=generation;
+      if(user&&sessionLocked){lockSession().catch(error=>emit('error',{message:error.message||String(error)}));return;}
+      const authorized=!!(user&&user.uid===config.adminUid&&!sessionLocked);
       emit('auth',{authorized,uid:user?.uid||null});
       if(authorized){
         let connected=false,starting=false,subscribed=false;
@@ -63,7 +76,7 @@ if(!configured){
           }catch(error){fail(error)}finally{starting=false}
         },fail);
       } else if(user){
-        signOut(auth).catch(error=>emit('error',{message:error.message||String(error)}));
+        lockSession().catch(error=>emit('error',{message:error.message||String(error)}));
       }
     },error=>emit('error',{message:error.message||String(error)}));
   }catch(error){emit('error',{message:error.message||String(error)})}
